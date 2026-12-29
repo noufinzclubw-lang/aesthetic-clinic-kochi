@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { clinic } from "@/config/clinic";
+import { pageMeta, place } from "@/lib/site";
+import { Bullets, PageHead, Photo } from "@/components/ui";
+const city = clinic.address.city;
+export const metadata = pageMeta(`About Our Skin and Hair Clinic in ${city}`, `How ${clinic.name} works: careful consultations, written plans, clear costs and strict hygiene at our skin and hair clinic in ${place}.`, "/about");
+export default function Page() {
+  return (
+    <>
+      <PageHead crumbs={[["About", "/about"]]} title="A clinic that takes its time" intro={`${clinic.name} is a skin and hair clinic in ${place}. We see people one at a time, explain what we find in plain words, and suggest treatment only when there is a good reason for it.`} />
+      <div className="wrap"><Photo src="/img/plant.jpg" alt="Green palm in a white pot against a plain, bright wall" eager sizes="100vw" className="aspect-[4/3] lg:aspect-[21/9]" /></div>
+      <section className="wrap section grid12"><h2 className="lg:col-span-5">Why we work this way</h2><div className="prose-w lg:col-span-7"><p className="lede">Many people arrive after trying three creams, two home remedies and a package they did not understand. They are tired of being sold to.</p><p className="mt-6 text-stone">So we built the clinic around the first conversation. There is time to look closely, ask about sleep, medicines and family history, and answer the question you were unsure about asking. Bring a parent, partner or friend if that helps.</p><p className="mt-5 text-stone">We speak Malayalam and English. If you would like someone of the same gender in the room, tell us when you book.</p></div></section>
+      <section className="bg-ink text-porcelain section"><div className="wrap grid gap-16 lg:grid-cols-2 lg:gap-24"><div><h2>Our mission</h2><p className="lede mt-6 text-[#d9cfc8]">To give each person an honest opinion about their skin or hair, and careful treatment if they choose it.</p></div><div><h2>Our vision</h2><p className="lede mt-6 text-[#d9cfc8]">A {city} where seeing a skin clinic feels as ordinary as seeing a dentist, and nobody is made to feel that their colour or age is a fault.</p></div></div></section>
+      <section className="wrap section grid12"><h2 className="lg:col-span-5">Who will look after me?</h2><div className="lg:col-span-7">
+        {clinic.doctors.length ? <div className="rows">{clinic.doctors.map((d) => <div key={d.name} className="grid gap-6 py-8 sm:grid-cols-[200px_1fr]"><Photo src={d.photo} alt={`Portrait of ${d.name}`} className="aspect-[4/5]" sizes="200px" /><div><h3>{d.name}</h3><p className="mt-2 text-stone">{d.qualification}</p><p className="text-stone">Registration number {d.registrationNo}</p><p className="mt-4">{d.bio}</p></div></div>)}</div>
+          : <><p className="lede">Each clinician will be listed here with their photograph, qualification and medical council registration number, so you can check them before you visit.</p><p className="mt-4 text-stone">Sample section. Names are left out until the clinic supplies them.</p></>}
+      </div></section>
+      <section className="wrap grid12 items-center"><Photo src="/img/lounge.jpg" alt="Quiet waiting area with soft chairs, tall plants and daylight" className="aspect-[4/5] lg:col-span-6" /><div className="lg:col-span-5 lg:col-start-8"><h2>What is the clinic like?</h2><p className="mt-7 text-stone">Quiet, bright and private. Consultations take place behind a closed door, and treatment rooms are used by one person at a time. We space appointments so that the waiting area stays calm.</p>{clinic.isDemo && <p className="mt-4 text-[.95rem] text-stone">Sample photograph. The clinic’s own rooms will be shown here.</p>}</div></section>
+      <section className="wrap section grid12"><div className="lg:col-span-5"><h2>How do we keep treatment safe?</h2><Link href="/faq" className="link mt-4">Safety questions answered</Link></div><div className="lg:col-span-7"><Bullets items={["Needles and cartridges are single-use and opened in front of you", "Hands, surfaces and devices are cleaned between every appointment", "Medicines and allergies are checked again at each visit, not only the first", "Laser settings and product batch numbers are written in your notes", "Sharps and clinical waste are handed to an authorised collector", "You receive written aftercare and a number to contact if something worries you"]} /></div></section>
+    </>
+  );
+}
