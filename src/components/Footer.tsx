@@ -10,14 +10,14 @@ export function Footer() {
   const a = "inline-flex min-h-11 items-center hover:underline underline-offset-4 lg:min-h-9";
   return (
     <footer className="bg-ink pb-20 text-porcelain lg:pb-0">
-      <div className="wrap grid gap-12 py-20 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-        <div className="sm:col-span-2 lg:col-span-4">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-12 py-16 lg:py-20 lg:grid-cols-12 lg:gap-8">
+        <div className="col-span-2 lg:col-span-4">
           <Logo light />
           <p className="mt-6 max-w-[34ch] text-[#d9cfc8]">A skin and hair clinic in {place}. {clinic.tagline}.</p>
         </div>
         <nav aria-label="Footer pages" className="lg:col-span-2"><ul>{[...nav, ["FAQ", "/faq"], ["Book", "/book-appointment"]].map(([n, h]) => <li key={h}><Link className={a} href={h}>{n}</Link></li>)}</ul></nav>
         <nav aria-label="Footer treatments" className="lg:col-span-3"><ul>{navTreatments.flatMap((g) => g.items).map(([n, h]) => <li key={h}><Link className={a} href={h}>{n}</Link></li>)}</ul></nav>
-        <div className="lg:col-span-3">
+        <div className="col-span-2 lg:col-span-3">
           <address className="not-italic">{addressLines.map((l) => <span key={l} className="block">{l}</span>)}</address>
           <div className="mt-5">{clinic.hours.map((h) => <p key={h.days}>{h.days}<br /><span className="text-[#d9cfc8]">{time12(h.open)} to {time12(h.close)}</span></p>)}</div>
           <div className="mt-5 flex flex-col items-start">

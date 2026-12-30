@@ -21,8 +21,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#F7F5F3" };
 
-// Runs before first paint: turns the scroll film on unless the visitor prefers less motion or less data.
-const filmGate = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add("film-on")}catch(e){}`;
+// Runs before first paint: turns the scroll film on, on every screen size, unless the visitor prefers less motion.
+// With Data Saver on, the film still plays but loads fewer frames (see ScrollFilm).
+const filmGate = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("film-on")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

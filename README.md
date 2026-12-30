@@ -10,6 +10,12 @@ Next.js (App Router), TypeScript, Tailwind CSS, GSAP ScrollTrigger and Lenis.
 
 Needs Node 22.18 or later.
 
+### Test on your phone
+
+Connect the phone to the same Wi-Fi, run `npm run dev` (or `npm run build` and `npm start`), and open the "Network" address shown in the terminal, for example `http://192.168.1.3:3000`. If it does not load, allow Node.js through Windows Firewall on private networks.
+
+The film plays on all screen sizes. With Data Saver on, it loads half the frames. With "Reduce motion" on (an accessibility setting), stills are shown instead.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local`.
@@ -61,6 +67,7 @@ If a set is over budget, lower `-quality`. Then check `public/film/manifest.json
 - `count`, `ext`, `width`, `height`: must match the files.
 - `sets.large`: `null`, or `{"path":"/film/large/","ext":"webp","count":240,"width":2560,"height":1440}`.
 - `focus`: the part of the picture kept in view when it is cropped (0 to 1).
+- `sets.mobile.focus`: the same setting for phones, where the picture is upright.
 - `stills`: the five moments used in the reduced-motion version (0 to 1).
 
 Frames are cached for a week. If you replace them after launch, use a new folder name and update `path`.

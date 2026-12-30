@@ -21,7 +21,7 @@ export default async function Page({ params }: P) {
           <a href="#book" className="btn btn-main mt-9">{men ? "Book a consultation" : `Ask about ${low}`}</a></div>
         <Photo src={t.image} alt={t.alt} eager sizes="(min-width:1024px) 38vw, 100vw" className="aspect-[4/3] lg:col-span-5 lg:aspect-[4/5]" />
       </header>
-      <section className="wrap" aria-label="Quick facts"><dl className="grid border-y border-hairline sm:grid-cols-2 lg:grid-cols-4">{[["Sessions", t.facts.sessions], ["Time per visit", t.facts.time], ["Downtime", t.facts.downtime], ["Cost", t.facts.cost]].map(([a, b]) => <div key={a} className="py-6 pr-6"><dt className="text-stone">{a}</dt><dd className="mt-1 text-lg">{b}</dd></div>)}</dl></section>
+      <section className="wrap" aria-label="Quick facts"><dl className="grid grid-cols-2 border-y border-hairline lg:grid-cols-4">{[["Sessions", t.facts.sessions], ["Time per visit", t.facts.time], ["Downtime", t.facts.downtime], ["Cost", t.facts.cost]].map(([a, b]) => <div key={a} className="py-5 pr-4 lg:py-6 lg:pr-6"><dt className="text-stone">{a}</dt><dd className="mt-1 lg:text-lg">{b}</dd></div>)}</dl></section>
 
       <section className="wrap section grid12"><h2 className="lg:col-span-5">{t.how.q}</h2><div className="lg:col-span-7">{t.how.p.map((p) => <p key={p} className="prose-w mb-5">{p}</p>)}{t.how.table && <DataTable t={t.how.table} />}</div></section>
 

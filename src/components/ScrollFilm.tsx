@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-export type FilmSet = { path: string; ext: string; count: number; width: number; height: number };
+export type FilmSet = { path: string; ext: string; count: number; width: number; height: number; focus?: { x: number; y: number } };
 export type Manifest = { focus: { x: number; y: number }; sets: { desktop: FilmSet; mobile: FilmSet; large: FilmSet | null }; stills: number[] };
 export type Panel = { from: number; to: number; title: string; text?: string; alt: string; actions: { label: string; href: string; kind: "main" | "line" | "link" }[] };
 
+const SHORT = "(max-height: 500px) and (pointer: coarse)";
 const PORTRAIT = "(max-aspect-ratio: 1/1), (max-width: 767px)";
 const src = (s: FilmSet, i: number) => `${s.path}${String(i + 1).padStart(4, "0")}.${s.ext}`;
 
@@ -23,6 +24,7 @@ export function ScrollFilm({ film, panels }: { film: Manifest; panels: Panel[] }
       const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]);
       if (dead) return;
       gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true }); // the address bar sliding away must not make the film jump
       const el = root.current!, cv = canvas.current!, ctx = cv.getContext("2d", { alpha: false })!;
       const copies = [...el.querySelectorAll<HTMLElement>(".film-panel")];
       const lenis = new Lenis({ autoRaf: false });
@@ -42,9 +44,9 @@ export function ScrollFilm({ film, panels }: { film: Manifest; panels: Panel[] }
         raf = 0;
         const i = nearest(want);
         if (i < 0 || i === drawn) return;
-        const im = frames[i]!, s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
+        const at = set.focus ?? film.focus, im = frames[i]!, s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
         const w = im.naturalWidth * s, h = im.naturalHeight * s;
-        ctx.drawImage(im, (cv.width - w) * film.focus.x, (cv.height - h) * film.focus.y, w, h);
+        ctx.drawImage(im, (cv.width - w) * at.x, (cv.height - h) * at.y, w, h);
         drawn = i;
         cv.dataset.ready = "";
         cv.dataset.frame = String(i + 1);
@@ -72,15 +74,16 @@ export function ScrollFilm({ film, panels }: { film: Manifest; panels: Panel[] }
       };
       const start = async () => {
         const id = ++run;
-        const c = (navigator as unknown as { connection?: { effectiveType?: string; downlink?: number } }).connection;
-        const big = film.sets.large && innerWidth * devicePixelRatio > 2200 && c?.effectiveType === "4g" && (c.downlink ?? 0) >= 8;
+        const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+        const step = c?.saveData || matchMedia(SHORT).matches ? 2 : 1; // half the frames, half the data
+        const big = !c?.saveData && film.sets.large && innerWidth * devicePixelRatio > 2200 && c?.effectiveType === "4g" && (c.downlink ?? 0) >= 8;
         set = mq.matches ? film.sets.mobile : big ? film.sets.large! : film.sets.desktop;
         frames = []; drawn = -1; want = Math.round(state.p * (set.count - 1));
         await load([want], id); // the matching frame first, so the swap from <img> is invisible
         const all = Array.from({ length: set.count }, (_, i) => i);
         await load(all.filter((i) => i % 8 === 0 || i === set.count - 1), id);
         if (scrollY < 40) await new Promise<void>((ok) => { const t = setTimeout(ok, 2500); addEventListener("scroll", () => { clearTimeout(t); ok(); }, { once: true, passive: true }); });
-        await load(all.filter((i) => !frames[i]), id);
+        await load(all.filter((i) => !frames[i] && i % step === 0), id);
       };
       const render = () => {
         const p = state.p;
@@ -114,9 +117,12 @@ export function ScrollFilm({ film, panels }: { film: Manifest; panels: Panel[] }
         tw.scrollTrigger?.kill(); tw.kill(); gsap.ticker.remove(tick); lenis.destroy(); delete cv.dataset.ready;
       };
     };
-    const go = () => { if (!dead) void begin(); };
-    if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
-    return () => { dead = true; removeEventListener("load", go); stop(); };
+    // Start once the first picture is on screen, without waiting for the rest of the page on slow connections.
+    // If the player cannot load, fall back to the stacked stills.
+    const go = () => { if (!dead) begin().catch(() => { if (!dead) document.documentElement.classList.remove("film-on"); }); };
+    const first = root.current!.querySelector<HTMLImageElement>(".film-first img")!;
+    if (first.complete) go(); else { first.addEventListener("load", go, { once: true }); first.addEventListener("error", go, { once: true }); }
+    return () => { dead = true; first.removeEventListener("load", go); first.removeEventListener("error", go); stop(); };
   }, [film, panels]);
 
   const still = (i: number, first = false) => {
@@ -130,7 +136,7 @@ export function ScrollFilm({ film, panels }: { film: Manifest; panels: Panel[] }
   };
 
   return (
-    <section ref={root} className="film" aria-label="Introduction" style={{ "--fx": `${film.focus.x * 100}%`, "--fy": `${film.focus.y * 100}%` } as React.CSSProperties}>
+    <section ref={root} className="film" aria-label="Introduction" style={{ "--fx": `${film.focus.x * 100}%`, "--fy": `${film.focus.y * 100}%`, "--mx": `${(mobile.focus ?? film.focus).x * 100}%`, "--my": `${(mobile.focus ?? film.focus).y * 100}%` } as React.CSSProperties}>
       <div className="film-stage">
         {/* Same file as the first still, so the browser downloads it once. */}
         {still(0, true)}
